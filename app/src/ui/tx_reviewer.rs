@@ -9,11 +9,14 @@ use crate::{
     token_verifier::TokenVerifier,
     ui::bytes_to_string,
 };
-#[cfg(any(target_os = "stax", target_os = "flex", target_os = "apex_p"))]
+#[cfg(any(
+    ledger_device = "stax",
+    ledger_device = "flex",
+    ledger_device = "apex_p"
+))]
 use ledger_device_sdk::nbgl::Field;
-#[cfg(any(target_os = "nanosplus", target_os = "nanox"))]
+#[cfg(any(ledger_device = "nanosplus", ledger_device = "nanox"))]
 use ledger_device_sdk::ui::gadgets::Field;
-use ledger_device_sdk::NVMData;
 use utils::{
     base58::ALPHABET,
     types::{
@@ -22,8 +25,9 @@ use utils::{
     },
 };
 
-#[link_section = ".nvm_data"]
-static mut DATA: NVMData<NVM<NVM_DATA_SIZE>> = NVMData::new(NVM::zeroed());
+ledger_device_sdk::nvm_data! {
+    static mut DATA: NVM<NVM_DATA_SIZE> = NVM::zeroed();
+}
 
 const FIRST_OUTPUT_INDEX: u16 = 1;
 const MAX_TOKEN_SYMBOL_LENGTH: usize = 12;
@@ -568,13 +572,21 @@ impl TxReviewer {
         self.inner.check_blind_signing()
     }
 
-    #[cfg(any(target_os = "stax", target_os = "flex", target_os = "apex_p"))]
+    #[cfg(any(
+        ledger_device = "stax",
+        ledger_device = "flex",
+        ledger_device = "apex_p"
+    ))]
     #[inline]
     pub fn display_settings(&self) -> bool {
         self.inner.display_settings
     }
 
-    #[cfg(any(target_os = "stax", target_os = "flex", target_os = "apex_p"))]
+    #[cfg(any(
+        ledger_device = "stax",
+        ledger_device = "flex",
+        ledger_device = "apex_p"
+    ))]
     #[inline]
     pub fn reset_display_settings(&mut self) {
         self.inner.reset_display_settings()

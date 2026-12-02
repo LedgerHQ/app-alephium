@@ -27,8 +27,8 @@ check:
 			echo 'Cargo fmt' && \
 			cargo fmt --all -- --check && \
 			echo 'Cargo clippy' && \
-			cargo clippy --target=nanox && \
-			cargo clippy --target=stax && \
+			cargo ledger clippy nanox && \
+			cargo ledger clippy stax && \
 			cargo install --locked cargo-audit@0.21.0 && cargo audit && \
 			cargo install --locked cargo-deny@0.17.0 && cargo deny check \
 		"

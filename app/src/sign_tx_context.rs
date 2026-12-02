@@ -1,5 +1,4 @@
 use ledger_device_sdk::io::ApduHeader;
-use ledger_device_sdk::NVMData;
 use utils::{
     buffer::Buffer, decode::StreamingDecoder, deserialize_path, types::UnsignedTx, PATH_LENGTH,
 };
@@ -15,8 +14,9 @@ use crate::{
 };
 
 // The NVM data is used for SwappingBuffer to store temporary data in case RAM is not enough
-#[link_section = ".nvm_data"]
-static mut DATA: NVMData<NVM<NVM_DATA_SIZE>> = NVMData::new(NVM::zeroed());
+ledger_device_sdk::nvm_data! {
+    static mut DATA: NVM<NVM_DATA_SIZE> = NVM::zeroed();
+}
 
 #[derive(PartialEq)]
 enum DecodeStep {
