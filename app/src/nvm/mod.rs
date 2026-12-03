@@ -9,7 +9,15 @@ pub const NVM_DATA_SIZE: usize = 2048;
 
 #[allow(clippy::upper_case_acronyms)]
 #[repr(align(64))]
+#[derive(Clone, Copy)]
 pub struct NVM<const N: usize>(pub [u8; N]);
+
+// The size is a multiple of the alignment, so `NVM<NVM_DATA_SIZE>` has no padding.
+const _: () = assert!(NVM_DATA_SIZE.is_multiple_of(64));
+
+// SAFETY: `NVM<NVM_DATA_SIZE>` is a byte array without padding (checked above): it holds no
+// references or pointers, and every bit pattern is a valid value.
+unsafe impl ledger_device_sdk::nvm::NvmValue for NVM<NVM_DATA_SIZE> {}
 
 impl<const N: usize> NVM<N> {
     pub const fn zeroed() -> Self {

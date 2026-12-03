@@ -1,11 +1,19 @@
-#[cfg(any(target_os = "nanosplus", target_os = "nanox"))]
+#[cfg(any(ledger_device = "nanosplus", ledger_device = "nanox"))]
 pub mod bagl;
-#[cfg(any(target_os = "stax", target_os = "flex", target_os = "apex_p"))]
+#[cfg(any(
+    ledger_device = "stax",
+    ledger_device = "flex",
+    ledger_device = "apex_p"
+))]
 pub mod nbgl;
 
-#[cfg(any(target_os = "nanosplus", target_os = "nanox"))]
+#[cfg(any(ledger_device = "nanosplus", ledger_device = "nanox"))]
 pub use bagl::{review_address, sign_hash_ui, tx_reviewer_inner::TxReviewerInner};
-#[cfg(any(target_os = "stax", target_os = "flex", target_os = "apex_p"))]
+#[cfg(any(
+    ledger_device = "stax",
+    ledger_device = "flex",
+    ledger_device = "apex_p"
+))]
 pub use nbgl::{review_address, sign_hash_ui, tx_reviewer_inner::TxReviewerInner};
 
 use crate::error_code::ErrorCode;
@@ -14,7 +22,7 @@ pub mod tx_reviewer;
 
 #[inline]
 pub fn bytes_to_string(bytes: &[u8]) -> Result<&str, ErrorCode> {
-    #[cfg(not(target_os = "stax"))]
+    #[cfg(not(ledger_device = "stax"))]
     {
         match from_utf8(bytes) {
             Ok(str) => Ok(str),
@@ -27,7 +35,7 @@ pub fn bytes_to_string(bytes: &[u8]) -> Result<&str, ErrorCode> {
     // run any tests yet. This may be a bug in Speculos, although this bug might not be related
     // to this function, the issue was resolved after changing to the following code,
     // so we implemented this workaround to address the issue.
-    #[cfg(target_os = "stax")]
+    #[cfg(ledger_device = "stax")]
     {
         match from_utf8(bytes) {
             Ok(_) => Ok(from_utf8(bytes).unwrap()),
