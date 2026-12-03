@@ -28,7 +28,7 @@ extern "C" fn sample_main() {
     let mut sign_tx_context: SignTxContext = SignTxContext::new();
     let mut tx_reviewer: TxReviewer = TxReviewer::new();
 
-    #[cfg(any(target_os = "nanosplus", target_os = "nanox"))]
+    #[cfg(any(ledger_device = "nanosplus", ledger_device = "nanox"))]
     {
         use crate::ui::bagl::home::MainPages;
         use handler::Ins;
@@ -48,22 +48,26 @@ extern "C" fn sample_main() {
     }
 
     #[allow(static_mut_refs)]
-    #[cfg(any(target_os = "stax", target_os = "flex", target_os = "apex_p"))]
+    #[cfg(any(
+        ledger_device = "stax",
+        ledger_device = "flex",
+        ledger_device = "apex_p"
+    ))]
     {
         use crate::settings::SETTINGS_DATA;
         use ledger_device_sdk::include_gif;
         use ledger_device_sdk::nbgl::init_comm;
         use ledger_device_sdk::nbgl::{NbglGlyph, NbglHomeAndSettings, PageIndex};
 
-        #[cfg(any(target_os = "stax", target_os = "flex"))]
+        #[cfg(any(ledger_device = "stax", ledger_device = "flex"))]
         const APP_ICON: NbglGlyph = NbglGlyph::from_include(include_gif!("alph_64x64.gif", NBGL));
-        #[cfg(target_os = "apex_p")]
+        #[cfg(ledger_device = "apex_p")]
         const APP_ICON: NbglGlyph = NbglGlyph::from_include(include_gif!("alph_48x48.png", NBGL));
 
         let settings_strings = &[["Blind signing", "Enable blind signing"]];
         let mut home_and_settings = NbglHomeAndSettings::new()
             .glyph(&APP_ICON)
-            .settings(unsafe { SETTINGS_DATA.get_mut() }, settings_strings)
+            .nvm_settings(unsafe { SETTINGS_DATA.get_mut() }, settings_strings)
             .infos(
                 "Alephium",
                 env!("CARGO_PKG_VERSION"),
